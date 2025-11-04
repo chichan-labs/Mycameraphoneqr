@@ -1,0 +1,24 @@
+{
+    "compilerOptions": {
+        "target": "es2019",
+        "module": "commonjs",
+        "declaration": true,
+        "emitDeclarationOnly": false,
+        "outDir": "dist",
+        "rootDir": "src/lib",
+        "jsx": "react",
+        "moduleResolution": "node",
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "resolveJsonModule": true,
+        "baseUrl": ".",
+        "paths": {
+            "camera-qr/*": [
+                "src/lib/camera-qr/*"
+            ]
+        }
+    },
+    "include": [
+        "src/lib/**/*"
+    ]
+}

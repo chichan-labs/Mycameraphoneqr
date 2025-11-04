@@ -1,0 +1,17 @@
+{
+  "name": "@mycameraphoneqr/camera-qr",
+  "version": "0.0.1",
+  "private": true,
+  "main": "dist/camera-qr/index.js",
+  "types": "dist/camera-qr/index.d.ts",
+  "files": [
+    "dist/camera-qr"
+  ],
+  "scripts": {
+    "build": "yarn build:lib"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*"
+  }
+}

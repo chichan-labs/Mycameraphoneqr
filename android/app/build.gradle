@@ -116,4 +116,6 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+    // ZXing core for QR encode/decode
+    implementation 'com.google.zxing:core:3.5.1'
 }
