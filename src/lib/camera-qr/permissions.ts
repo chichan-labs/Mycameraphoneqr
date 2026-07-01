@@ -1,4 +1,4 @@
-import { Platform, PermissionsAndroid, Alert } from 'react-native';
+import { Platform, PermissionsAndroid } from 'react-native';
 
 export async function requestCameraPermission(): Promise<boolean> {
     if (Platform.OS === 'android') {
