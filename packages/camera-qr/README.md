@@ -13,7 +13,7 @@ Cómo construir (desde la raíz del repo):
 yarn install
 ```
 
-2. Construye la librería (esto generará `dist/camera-qr`):
+2. Construye la librería (esto genera `packages/camera-qr/dist/camera-qr`, que es lo que este `package.json` publica vía `main`/`types`/`files`):
 
 ```powershell
 yarn build:lib

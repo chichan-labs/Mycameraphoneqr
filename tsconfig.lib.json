@@ -4,7 +4,7 @@
         "module": "commonjs",
         "declaration": true,
         "emitDeclarationOnly": false,
-        "outDir": "dist",
+        "outDir": "packages/camera-qr/dist",
         "rootDir": "src/lib",
         "jsx": "react",
         "moduleResolution": "node",
