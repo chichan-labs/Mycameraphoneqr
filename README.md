@@ -1,97 +1,119 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# camera-qr
 
-# Getting Started
+Librería de React Native para **escanear y generar códigos QR con la cámara del teléfono**, con puente nativo propio (sin dependencias JS de terceros para la lectura/generación) en Android (ZXing) e iOS (Vision + CoreImage).
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+Este repositorio contiene:
 
-## Step 1: Start Metro
+- `src/lib/camera-qr` — el código fuente de la librería (componentes React + puente nativo).
+- `packages/camera-qr` — el paquete distribuible que empaqueta el build de la librería (`main`/`types` apuntan a `dist/camera-qr`, generado con `yarn build:lib`).
+- `App.tsx` + `android/` + `ios/` — una app React Native de demostración que consume la librería en local.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Propuesta de valor
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+- **Sin dependencias de cámara/QR de terceros en JS**: la decodificación y generación de QR corren en módulos nativos (ZXing en Android, Vision/CoreImage en iOS), expuestos a JS mediante una API mínima.
+- **API basada en providers**: `CameraWrapper` y `QrReader` no saben nada de una cámara concreta — reciben un `QrScannerProvider` inyectado (por ejemplo el `MockProvider` incluido para tests/demos, o un provider real que uses en tu app).
+- **Contratos pequeños y estables** (`types.ts`), pensados para poder cambiar de proveedor de cámara sin romper la API pública.
 
-```sh
-# Using npm
-npm start
+## Casos de uso
 
-# OR using Yarn
-yarn start
+- Escanear un QR en vivo con la cámara (vía un provider de cámara que implementes o integres).
+- Leer un QR desde una imagen ya existente en el dispositivo (`pickAndDecodeNative`).
+- Generar un QR a partir de texto y mostrarlo como imagen (`generateQrNative`).
+
+## Instalación rápida (demo local del repo)
+
+```powershell
+yarn install
+yarn build:lib
 ```
 
-## Step 2: Build and run your app
+Luego, para correr la app de demo:
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
+```powershell
 yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
+# o
 yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+Ver detalle de la app de ejemplo más abajo en [Demo incluida](#demo-incluida).
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+### Consumir el paquete desde otro proyecto
 
-## Step 3: Modify your app
+El paquete publicable vive en `packages/camera-qr` y hoy está pensado para consumo local (`private: true`, aún no publicado a un registry):
 
-Now that you have successfully run the app, let's make changes!
+```powershell
+yarn add file:/ruta/a/mycameraphoneqr/packages/camera-qr
+```
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+Requiere `react` y `react-native` como peer dependencies del proyecto consumidor. Ver [`packages/camera-qr/README.md`](packages/camera-qr/README.md) para más detalle de build y distribución.
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+## Ejemplo rápido
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+```tsx
+import {
+  CameraWrapper,
+  QrReader,
+  MockProvider,
+  pickAndDecodeNative,
+  generateQrNative,
+} from '@mycameraphoneqr/camera-qr';
 
-## Congratulations! :tada:
+const provider = MockProvider(); // sustituye por tu provider real de cámara
 
-You've successfully run and modified your React Native App. :partying_face:
+<CameraWrapper provider={provider} style={{ height: 200 }} />
+<QrReader provider={provider} onRead={(result) => console.log(result.data)} />
 
-### Now what?
+// Leer un QR desde una imagen del dispositivo
+const fromImage = await pickAndDecodeNative();
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+// Generar un QR como data URI
+const qrImageUri = await generateQrNative('https://example.com');
+```
 
-# Troubleshooting
+## Compatibilidad por plataforma
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+| Capacidad | Android | iOS |
+|---|---|---|
+| Leer QR desde imagen (`pickAndDecodeNative`) | ✅ vía `QRCodeModule` + ZXing core | ✅ vía `QRCodeModule` + `Vision` |
+| Generar QR (`generateQrNative`) | ✅ vía ZXing core | ✅ vía `CoreImage` |
+| Escaneo en vivo (`CameraWrapper` / `QrReader`) | Requiere inyectar un provider de cámara propio; el repo solo trae `MockProvider` para pruebas/demo | Igual que Android |
+| Permiso de cámara | Se solicita en runtime (`PermissionsAndroid.CAMERA`) | Se resuelve vía `NSCameraUsageDescription` en `Info.plist`; muchas librerías nativas de cámara lo piden automáticamente |
 
-# Learn More
+Notas nativas:
+- Android necesita el código de ZXing core copiado en el proyecto (ver [`src/lib/camera-qr/README-android-zxing-setup.md`](src/lib/camera-qr/README-android-zxing-setup.md)) y el paquete registrado en `MainApplication`.
+- El permiso de lectura de almacenamiento en Android (`READ_EXTERNAL_STORAGE`) es necesario para `pickAndDecodeNative`.
 
-To learn more about React Native, take a look at the following resources:
+## Limitaciones conocidas
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- No incluye un provider de cámara en vivo real (VisionCamera, CameraX, etc.); `MockProvider` solo simula detecciones cada 3s para pruebas y demo.
+- El paquete de `packages/camera-qr` es `private` y no está publicado a ningún registry — el consumo desde otro proyecto es vía `file:` o `yarn link`.
+- No hay versión semántica con historial de cambios todavía (`0.0.1` para todo el repo).
+- Tests actuales cubren render básico y el flujo mock; faltan pruebas de errores del puente nativo, edge cases de permisos y generación de QR (ver `__tests__`).
+
+## Demo incluida
+
+`App.tsx` muestra el flujo completo de la librería:
+
+1. **Pedir permiso de cámara** al iniciar.
+2. **Escanear** con `CameraWrapper` + `QrReader` (usando `MockProvider` como ejemplo de provider inyectado).
+3. **Leer un QR desde una imagen** existente en el dispositivo, vía el puente nativo.
+4. **Generar un QR** a partir de un texto y mostrarlo en pantalla.
+
+## Estado del proyecto
+
+Ver [`ESTADO-PROYECTO.md`](ESTADO-PROYECTO.md) para el diagnóstico completo (empaquetado, documentación, tests, roadmap de prioridades) y [`CHANGELOG.md`](CHANGELOG.md) para el historial de versiones.
+
+## Licencia
+
+[MIT](LICENSE)
+
+## Scripts disponibles
+
+```powershell
+yarn start        # Metro dev server
+yarn android       # correr la app de demo en Android
+yarn ios           # correr la app de demo en iOS
+yarn test          # tests con Jest
+yarn build:lib     # compilar src/lib/camera-qr a packages/camera-qr/dist
+yarn lint          # eslint
+```
