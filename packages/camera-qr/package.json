@@ -1,6 +1,8 @@
 {
   "name": "@mycameraphoneqr/camera-qr",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "description": "Componentes React Native y puente nativo (Android/iOS) para escanear y generar códigos QR con la cámara.",
+  "license": "MIT",
   "private": true,
   "main": "dist/camera-qr/index.js",
   "types": "dist/camera-qr/index.d.ts",
@@ -8,7 +10,7 @@
     "dist/camera-qr"
   ],
   "scripts": {
-    "build": "yarn build:lib"
+    "build": "yarn --cwd ../.. build:lib"
   },
   "peerDependencies": {
     "react": "*",
